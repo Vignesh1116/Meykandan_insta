@@ -188,33 +188,33 @@ export default function Contact({ profile, rates, onNotify }) {
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA] block mb-3">
                   Follow Across Platforms
                 </span>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   <a
                     href={profile.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#E5A93C]/15 border border-white/[0.08] hover:border-[#E5A93C]/40 text-xs font-semibold text-white transition-all"
+                    className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#E5A93C]/15 border border-white/[0.08] hover:border-[#E5A93C]/40 text-[11px] sm:text-xs font-semibold text-white transition-all"
                   >
-                    <Instagram className="w-3.5 h-3.5 text-[#F5C35E]" />
-                    Instagram
+                    <Instagram className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#F5C35E]" />
+                    <span>Instagram</span>
                   </a>
                   <a
                     href={profile.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#E5A93C]/15 border border-white/[0.08] hover:border-[#E5A93C]/40 text-xs font-semibold text-white transition-all"
+                    className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#E5A93C]/15 border border-white/[0.08] hover:border-[#E5A93C]/40 text-[11px] sm:text-xs font-semibold text-white transition-all"
                   >
-                    <Youtube className="w-3.5 h-3.5 text-[#F5C35E]" />
-                    Shorts
+                    <Youtube className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#F5C35E]" />
+                    <span>Shorts</span>
                   </a>
                   <a
                     href={profile.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#E5A93C]/15 border border-white/[0.08] hover:border-[#E5A93C]/40 text-xs font-semibold text-white transition-all"
+                    className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#E5A93C]/15 border border-white/[0.08] hover:border-[#E5A93C]/40 text-[11px] sm:text-xs font-semibold text-white transition-all"
                   >
-                    <Facebook className="w-3.5 h-3.5 text-[#F5C35E]" />
-                    Facebook
+                    <Facebook className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#F5C35E]" />
+                    <span>Facebook</span>
                   </a>
                 </div>
               </div>

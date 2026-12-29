@@ -65,7 +65,7 @@ export default function Hero({ profile }) {
 
         {/* Headline */}
         <h1
-          className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-[0.04em] leading-[0.98] uppercase mb-6"
+          className="text-[2.65rem] sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-[0.04em] leading-[0.98] uppercase mb-5 sm:mb-6"
           style={{ fontFamily: 'var(--font-display)' }}
         >
           <span className="text-white">STORIES THAT </span>
@@ -102,13 +102,13 @@ export default function Hero({ profile }) {
         />
 
         {/* Live Stats Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-4xl mx-auto">
           {profile.stats.map((stat, idx) => {
             const Icon = STAT_ICONS[idx % STAT_ICONS.length]
             return (
               <div
                 key={stat.id || idx}
-                className="glass-card card-gold-hover rounded-2xl px-5 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center gap-3.5"
+                className="glass-card card-gold-hover rounded-2xl px-4 sm:px-5 py-4 sm:py-5 text-left flex flex-row items-center gap-3.5"
               >
                 <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5 text-[#F5C35E]" />

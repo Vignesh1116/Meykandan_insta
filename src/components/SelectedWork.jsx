@@ -165,7 +165,7 @@ export default function SelectedWork({ videos }) {
             No reels added yet. Add your top 3 reels from the Admin dashboard.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 max-w-[380px] sm:max-w-none mx-auto">
             {topThreeVideos.map((video, idx) => (
               <Reveal key={video.id} delay={idx * 80}>
                 <VideoCard video={video} rank={idx + 1} />
