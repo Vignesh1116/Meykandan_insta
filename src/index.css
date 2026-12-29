@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #070709;
+  --color-charcoal: #111115;
+  --color-charcoal-light: #17171d;
+  --color-gold: #E5A93C;
+  --color-gold-bright: #F5C35E;
+  --color-gold-dim: #B88324;
+  --color-zinc-soft: #A1A1AA;
+  --font-display: 'Oswald', 'Cinzel', sans-serif;
+  --font-serif-display: 'Cinzel', 'Oswald', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #070709;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #070709;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(229, 169, 60, 0.11), transparent 60%);
+  }
+
+  section[id] {
+    scroll-margin-top: 96px;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070709;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #23232b;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #E5A93C66;
+  }
+}
+
+/* Cinematic utilities */
+.glass-card {
+  background: rgba(17, 17, 21, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-nav {
+  background: rgba(7, 7, 9, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.gold-glow-orb {
+  background: radial-gradient(
+    circle,
+    rgba(229, 169, 60, 0.28) 0%,
+    rgba(229, 169, 60, 0.09) 40%,
+    transparent 72%
+  );
+}
+
+.gold-text-gradient {
+  background: linear-gradient(135deg, #F5C35E 0%, #E5A93C 55%, #C98E28 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-gold-hover {
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-gold-hover:hover {
+  transform: translateY(-6px);
+  border-color: rgba(245, 195, 94, 0.62);
+  box-shadow: 0 28px 64px -22px rgba(0, 0, 0, 0.92),
+    0 0 38px -10px rgba(229, 169, 60, 0.32),
+    inset 0 1px 0 rgba(245, 195, 94, 0.25);
+}
+
+/* Subtle diagonal sheen sweep on reel cards */
+.reel-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(245, 195, 94, 0.14) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.group:hover .reel-sheen::after {
+  transform: translateX(120%);
+}
+
+/* Luxury gold shimmer button */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #E5A93C 0%, #F5C35E 52%, #D4952A 100%);
+  color: #070709;
+  box-shadow: 0 8px 28px -6px rgba(229, 169, 60, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.25s ease, box-shadow 0.3s ease, filter 0.25s ease;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 34px -6px rgba(245, 195, 94, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+
+.btn-gold:hover::after {
+  transform: translateX(120%);
+}
+
+/* Floating navbar capsule */
+.floating-nav {
+  background: rgba(12, 12, 16, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 18px 48px -18px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(245, 195, 94, 0.16);
+}
+
+.floating-nav-scrolled {
+  background: rgba(9, 9, 13, 0.9);
+  border-color: rgba(229, 169, 60, 0.28);
+  box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.92),
+    0 0 28px -14px rgba(229, 169, 60, 0.28),
+    inset 0 1px 0 rgba(245, 195, 94, 0.22);
+}
+
+/* Smooth scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Subtle cinematic film grain overlay */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes emberDrift {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-180px) translateX(24px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4.5s ease-in-out infinite;
+}
+
+.animate-slow-spin {
+  animation: slowSpin 38s linear infinite;
+}
+
+.animate-gold-flow {
+  background: linear-gradient(120deg, #F5C35E 0%, #FFF0B3 30%, #E5A93C 60%, #C98E28 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientFlow 5.5s ease-in-out infinite;
+}
+
+.ember-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #FFF0B3 0%, #F5C35E 45%, transparent 100%);
+  box-shadow: 0 0 10px rgba(245, 195, 94, 0.7);
+  animation: emberDrift linear infinite;
+  pointer-events: none;
+}
+
+.popular-glow {
+  box-shadow: 0 24px 70px -20px rgba(229, 169, 60, 0.36),
+    0 0 36px -12px rgba(245, 195, 94, 0.25);
+}
