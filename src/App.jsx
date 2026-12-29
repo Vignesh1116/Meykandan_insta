@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import SelectedWork from './components/SelectedWork'
@@ -10,7 +10,8 @@ import AdminModal from './components/AdminModal'
 import Toast from './components/Toast'
 import {
   loadPortfolioData,
-  savePortfolioData,
+  savePortfolioDataToCloud,
+  fetchPortfolioDataFromCloud,
   resetPortfolioData,
 } from './utils/storage'
 
@@ -20,23 +21,38 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
 
+  // Hydrate latest live data from Supabase for all visitors
+  useEffect(() => {
+    let active = true
+    fetchPortfolioDataFromCloud().then((cloudData) => {
+      if (active && cloudData) {
+        setData(cloudData)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const notify = useCallback((message, type = 'success') => {
     setToast({ message, type })
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
     toastTimerRef.current = setTimeout(() => {
       setToast(null)
-    }, 2800)
+    }, 3000)
   }, [])
 
-  const handleUpdateData = useCallback((nextData) => {
-    const ok = savePortfolioData(nextData)
+  const handleUpdateData = useCallback(async (nextData, passcode) => {
     setData(nextData)
-    return ok
+    return savePortfolioDataToCloud(nextData, passcode)
   }, [])
 
-  const handleResetData = useCallback(() => {
+  const handleResetData = useCallback(async (passcode) => {
     const defaults = resetPortfolioData()
     setData(defaults)
+    if (passcode) {
+      await savePortfolioDataToCloud(defaults, passcode)
+    }
     return defaults
   }, [])
 

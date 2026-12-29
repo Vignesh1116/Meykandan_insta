@@ -1,26 +1,30 @@
 import { DEFAULT_DATA, STORAGE_KEY } from '../data/defaultData'
+import { supabase } from '../lib/supabase'
+
+function mergeWithDefaults(parsed) {
+  if (!parsed || typeof parsed !== 'object') return DEFAULT_DATA
+  return {
+    profile: {
+      ...DEFAULT_DATA.profile,
+      ...(parsed.profile || {}),
+      stats:
+        Array.isArray(parsed.profile?.stats) && parsed.profile.stats.length > 0
+          ? parsed.profile.stats
+          : DEFAULT_DATA.profile.stats,
+    },
+    videos: Array.isArray(parsed.videos) ? parsed.videos : DEFAULT_DATA.videos,
+    rates: Array.isArray(parsed.rates) ? parsed.rates : DEFAULT_DATA.rates,
+  }
+}
 
 /**
- * Loads portfolio data from localStorage safely, merging with defaults
- * so newly added fields are always present.
+ * Loads cached portfolio data from localStorage for instant first paint.
  */
 export function loadPortfolioData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return DEFAULT_DATA
-    const parsed = JSON.parse(raw)
-    return {
-      profile: {
-        ...DEFAULT_DATA.profile,
-        ...(parsed.profile || {}),
-        stats:
-          Array.isArray(parsed.profile?.stats) && parsed.profile.stats.length > 0
-            ? parsed.profile.stats
-            : DEFAULT_DATA.profile.stats,
-      },
-      videos: Array.isArray(parsed.videos) ? parsed.videos : DEFAULT_DATA.videos,
-      rates: Array.isArray(parsed.rates) ? parsed.rates : DEFAULT_DATA.rates,
-    }
+    return mergeWithDefaults(JSON.parse(raw))
   } catch (err) {
     console.warn('Failed to parse saved portfolio data; using defaults.', err)
     return DEFAULT_DATA
@@ -44,6 +48,82 @@ export function resetPortfolioData() {
     // ignore
   }
   return DEFAULT_DATA
+}
+
+/**
+ * Fetches live portfolio data from Supabase so every visitor sees updates globally.
+ */
+export async function fetchPortfolioDataFromCloud() {
+  if (!supabase) return null
+  try {
+    const { data, error } = await supabase
+      .from('portfolio_settings')
+      .select('profile, videos, rates, updated_at')
+      .eq('id', 'main')
+      .maybeSingle()
+
+    if (error || !data) {
+      if (error) console.warn('Supabase load error:', error.message)
+      return null
+    }
+
+    const merged = mergeWithDefaults({
+      profile: data.profile,
+      videos: data.videos,
+      rates: data.rates,
+    })
+    savePortfolioData(merged)
+    return merged
+  } catch (err) {
+    console.warn('Failed to reach Supabase:', err)
+    return null
+  }
+}
+
+/**
+ * Verifies the Admin Dashboard passcode server-side via Supabase RPC.
+ */
+export async function verifyAdminPasscodeCloud(passcode) {
+  if (!supabase) return { ok: false, offline: true }
+  try {
+    const { data, error } = await supabase.rpc('verify_admin_passcode', {
+      p_passcode: passcode,
+    })
+    if (error) {
+      console.warn('Passcode verify error:', error.message)
+      return { ok: false, offline: true }
+    }
+    return { ok: Boolean(data), offline: false }
+  } catch {
+    return { ok: false, offline: true }
+  }
+}
+
+/**
+ * Saves portfolio data globally to Supabase via passcode-protected RPC.
+ */
+export async function savePortfolioDataToCloud(nextData, passcode) {
+  savePortfolioData(nextData)
+  if (!supabase) return { ok: false, reason: 'offline' }
+  try {
+    const { data, error } = await supabase.rpc('save_portfolio_data', {
+      p_passcode: passcode,
+      p_profile: nextData.profile,
+      p_videos: nextData.videos,
+      p_rates: nextData.rates,
+    })
+    if (error) {
+      console.error('Supabase save error:', error.message)
+      return { ok: false, reason: error.message }
+    }
+    if (!data) {
+      return { ok: false, reason: 'invalid_passcode' }
+    }
+    return { ok: true }
+  } catch (err) {
+    console.error('Supabase save failed:', err)
+    return { ok: false, reason: 'network' }
+  }
 }
 
 export function formatINR(amount) {
@@ -85,7 +165,7 @@ export function formatDisplayPhone(profile) {
 }
 
 /**
- * Converts an uploaded image file to a compressed Data URL for localStorage persistence.
+ * Converts an uploaded image file to a compressed Data URL.
  */
 export function readImageAsDataUrl(file, maxSize = 900) {
   return new Promise((resolve, reject) => {

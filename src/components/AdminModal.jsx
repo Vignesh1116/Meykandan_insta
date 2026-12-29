@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { ADMIN_PASSCODE } from '../data/defaultData'
-import { readImageAsDataUrl } from '../utils/storage'
+import { readImageAsDataUrl, verifyAdminPasscodeCloud } from '../utils/storage'
 import BrandLogo from './BrandLogo'
 
 const TABS = [
@@ -30,8 +30,10 @@ export default function AdminModal({
   onNotify,
 }) {
   const [unlocked, setUnlocked] = useState(false)
+  const [verifiedPasscode, setVerifiedPasscode] = useState('')
   const [passcode, setPasscode] = useState('')
   const [passError, setPassError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [activeTab, setActiveTab] = useState('videos')
 
   // Local working draft synced when modal opens
@@ -46,25 +48,41 @@ export default function AdminModal({
 
   if (!isOpen) return null
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault()
-    if (passcode.trim() === ADMIN_PASSCODE) {
+    const trimmed = passcode.trim()
+    if (!trimmed) return
+    setBusy(true)
+    setPassError('')
+    const res = await verifyAdminPasscodeCloud(trimmed)
+    setBusy(false)
+
+    const valid = res.offline ? trimmed === ADMIN_PASSCODE : res.ok
+    if (valid) {
       setUnlocked(true)
+      setVerifiedPasscode(trimmed)
       setPasscode('')
       setPassError('')
-      onNotify?.('Admin unlocked.', 'success')
+      onNotify?.(
+        res.offline ? 'Admin unlocked (offline mode).' : 'Admin unlocked (live cloud sync).',
+        'success'
+      )
     } else {
       setPassError('Incorrect passcode. Please try again.')
     }
   }
 
-  const commit = (nextDraft, message = 'Saved successfully!') => {
+  const commit = async (nextDraft, message = 'Saved live for all visitors!') => {
     setDraft(nextDraft)
-    const ok = onUpdateData(nextDraft)
-    if (ok) {
+    setBusy(true)
+    const res = await onUpdateData(nextDraft, verifiedPasscode)
+    setBusy(false)
+    if (res?.ok) {
       onNotify?.(message, 'success')
+    } else if (res?.reason === 'invalid_passcode') {
+      onNotify?.('Invalid passcode — please unlock again.', 'error')
     } else {
-      onNotify?.('Storage limit reached. Try smaller images or URLs.', 'error')
+      onNotify?.('Saved locally (cloud sync unavailable right now).', 'info')
     }
   }
 
@@ -168,7 +186,7 @@ export default function AdminModal({
                 Admin Dashboard
               </h2>
               <span className="text-[11px] text-[#A1A1AA]">
-                Real-time localStorage editor
+                Live Supabase cloud sync — updates all visitors
               </span>
             </div>
           </div>
@@ -222,9 +240,10 @@ export default function AdminModal({
 
             <button
               type="submit"
-              className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-[#E5A93C] to-[#F5C35E] text-[#070709] text-sm font-bold tracking-wide hover:brightness-110 transition-all cursor-pointer"
+              disabled={busy}
+              className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-[#E5A93C] to-[#F5C35E] text-[#070709] text-sm font-bold tracking-wide hover:brightness-110 transition-all cursor-pointer disabled:opacity-60"
             >
-              Unlock Dashboard
+              {busy ? 'Verifying…' : 'Unlock Dashboard'}
             </button>
           </form>
         ) : (
@@ -564,12 +583,15 @@ export default function AdminModal({
             <div className="px-4 sm:px-6 py-3.5 border-t border-white/[0.08] bg-[#111115] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  const reset = onResetData()
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true)
+                  const reset = await onResetData(verifiedPasscode)
+                  setBusy(false)
                   setDraft(reset)
                   onNotify?.('Reset to default creator data.', 'info')
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] text-xs font-medium text-[#A1A1AA] hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] text-xs font-medium text-[#A1A1AA] hover:text-white cursor-pointer disabled:opacity-60"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Defaults
@@ -577,11 +599,12 @@ export default function AdminModal({
 
               <button
                 type="button"
-                onClick={() => commit(draft, 'Saved successfully!')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#E5A93C] to-[#F5C35E] text-[#070709] text-sm font-bold tracking-wide hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-[0_0_24px_rgba(229,169,60,0.28)]"
+                disabled={busy}
+                onClick={() => commit(draft, 'Saved live for all visitors!')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#E5A93C] to-[#F5C35E] text-[#070709] text-sm font-bold tracking-wide hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-[0_0_24px_rgba(229,169,60,0.28)] disabled:opacity-60"
               >
                 <Save className="w-4 h-4" />
-                Save Changes
+                {busy ? 'Saving…' : 'Save Live'}
               </button>
             </div>
           </>
