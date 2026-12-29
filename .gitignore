@@ -47,3 +47,6 @@ Desktop.ini
 .cache
 coverage
 tmp
+
+# Netlify
+.netlify
